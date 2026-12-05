@@ -6,7 +6,7 @@ const { MongoClient, ServerApiVersion } = require("mongodb");
 
 const app = express();
 const port = process.env.PORT;
-// ----------middileWere------->
+// <----------middileWere------->
 app.use(cors());
 app.use(express.json());
 
@@ -25,6 +25,11 @@ const run = async () => {
     await client.connect();
     const db = client.db("wanderlust");
     const destinationCollection = db.collection("destinations");
+
+    app.get("/destinations", async (req, res) => {
+      const result = await destinationCollection.find().toArray();
+      res.json(result);
+    });
 
     app.post("/destinations", async (req, res) => {
       const destinationsData = req.body;
