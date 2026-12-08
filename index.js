@@ -2,7 +2,7 @@ const express = require("express");
 const dontenv = require("dotenv");
 const cors = require("cors");
 dontenv.config();
-const { MongoClient, ServerApiVersion } = require("mongodb");
+const { MongoClient, ServerApiVersion, ObjectId } = require("mongodb");
 
 const app = express();
 const port = process.env.PORT;
@@ -36,6 +36,14 @@ const run = async () => {
       console.log(destinationsData, "server side");
       const result = await destinationCollection.insertOne(destinationsData);
       res.send(result);
+    });
+
+    app.get("/destinations/:id", async (req, res) => {
+      const { id } = req.params;
+      const result = await destinationCollection.findOne({
+        _id: new ObjectId(id),
+      });
+      res.json(result);
     });
 
     await client.db("admin").command({ ping: 1 });
