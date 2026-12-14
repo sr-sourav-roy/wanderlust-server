@@ -38,13 +38,24 @@ const run = async () => {
       res.send(result);
     });
 
-    app.get("/destinations/:id", async (req, res) => {
-      const { id } = req.params;
-      const result = await destinationCollection.findOne({
-        _id: new ObjectId(id),
-      });
-      res.json(result);
-    });
+    app.get(
+      "/destinations/:id",
+      (req, res, next) => {
+        const header = req.headers.authorization;
+        if (header === "logged in") {
+          next();
+        } else {
+          res.status(401).json({ message: "Sourav Undifind" });
+        }
+      },
+      async (req, res) => {
+        const { id } = req.params;
+        const result = await destinationCollection.findOne({
+          _id: new ObjectId(id),
+        });
+        res.json(result);
+      },
+    );
 
     app.patch("/destinations/:id", async (req, res) => {
       const { id } = req.params;
@@ -64,9 +75,23 @@ const run = async () => {
       res.send(result);
     });
 
+    app.get("/myBooking/:userId", async (req, res) => {
+      const { userId } = req.params;
+      const result = await bookingCollection.find({ userId: userId }).toArray();
+      res.json(result);
+    });
+
     app.post("/booking", async (req, res) => {
       const bookingData = req.body;
       const result = await bookingCollection.insertOne(bookingData);
+      res.send(result);
+    });
+
+    app.delete("/booking/:bookingId", async (req, res) => {
+      const { bookingId } = req.params;
+      const result = await bookingCollection.deleteOne({
+        _id: new ObjectId(bookingId),
+      });
       res.send(result);
     });
 
